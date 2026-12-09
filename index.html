@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151515">
+<title>PCKLY · Live Tournament</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="hero">
+  <div class="kicker" id="kicker">PCKLY LIVE</div>
+  <h1 id="event-name">Loading…</h1>
+  <div class="meta" id="event-meta"></div>
+  <div class="sync" id="sync" role="status" aria-live="polite"></div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="finder" aria-selected="true">Match Finder</button>
+  <button role="tab" data-tab="live" aria-selected="false">Live</button>
+  <button role="tab" data-tab="standings" aria-selected="false">Standings</button>
+  <button role="tab" data-tab="teams" aria-selected="false">Teams</button>
+</nav>
+
+<main>
+  <section id="finder" role="tabpanel">
+    <label class="search">
+      <span class="visually-hidden">Search a team or a player</span>
+      <input id="search" type="search" placeholder="Search a team or a player" autocomplete="off" enterkeyhint="search">
+    </label>
+    <div class="chips" id="stage-filter" role="group" aria-label="Stage">
+      <button data-stage="all" aria-pressed="true">All</button>
+      <button data-stage="groups" aria-pressed="false">Seeding Round</button>
+      <button data-stage="playoff" aria-pressed="false">Playoff</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div id="matchups" class="list"></div>
+  </section>
+
+  <section id="live" role="tabpanel" hidden>
+    <h2>On court now</h2>
+    <div id="live-now" class="grid"></div>
+    <h2>Up next</h2>
+    <div id="up-next" class="grid"></div>
+  </section>
+
+  <section id="standings" role="tabpanel" hidden>
+    <p class="legend"><b>MU</b> Match-ups won–lost · <b>M</b> Games won–lost · <b>PF</b> Points for · <b>PA</b> Points against · <b>PD</b> Point difference</p>
+    <div id="tables"></div>
+    <h2 id="playoff-title" hidden>Playoff</h2>
+    <div id="playoff" class="list"></div>
+  </section>
+
+  <section id="teams" role="tabpanel" hidden>
+    <div id="team-cards" class="grid"></div>
+  </section>
+</main>
+
+<footer>Official match control · <b>PCKLY</b></footer>
+<script src="site.js"></script>
+</body>
+</html>
