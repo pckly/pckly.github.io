@@ -24,3 +24,4 @@ PcklyTour writes that file to GitHub every 30 seconds while the desk has interne
 - Without internet, scores keep saving in PcklyTour and the site catches up when the connection is back.
 - Player names are public on the site. Let players know.
 - The token is kept in the Keychain. Remove it in Settings, or delete it on GitHub, after the event.
+Live at https://pckly.github.io/
