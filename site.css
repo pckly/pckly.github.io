@@ -97,14 +97,34 @@ td:nth-child(2) { font-weight: 600; white-space: normal; }
 td:first-child, th:first-child { width: 32px; text-align: center; color: var(--muted); }
 tr:last-child td { border-bottom: 0; }
 .team-cell { display: flex; align-items: center; gap: 8px; }
-.places { list-style: none; display: grid; gap: 8px; margin-bottom: 8px; }
-.place { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 14px; padding: 12px 14px;
-  border-left: 6px solid var(--medal, var(--line)); }
-.place .rank { font-family: var(--display); font-size: 22px; min-width: 70px; letter-spacing: .06em; text-transform: uppercase; color: var(--medal, var(--muted)); }
-.place .who { flex: 1; min-width: 0; }
-.place .n { font-family: var(--display); font-size: 22px; text-transform: uppercase; line-height: 1.05; }
-.place .why { font-size: 13px; color: var(--muted); }
-.place.pending .n { color: var(--muted); }
+.hint { font-size: 13px; color: var(--muted); margin: -4px 4px 8px; }
+@media (min-width: 1000px) { .hint { display: none; } }
+.bracket { display: flex; gap: 22px; overflow-x: auto; padding: 4px 4px 12px; margin: 0 -12px 8px; padding-left: 12px;
+  scroll-snap-type: x proximity; }
+.round { flex: 0 0 220px; display: flex; flex-direction: column; scroll-snap-align: start; }
+.round .rt { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.round .rm { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 12px; }
+.match { position: relative; background: var(--card); border-radius: 12px; border-left: 4px solid var(--tone); padding: 6px 10px 8px; }
+.round.joined .match::before { content: ""; position: absolute; left: -26px; top: 50%; width: 22px; border-top: 2px solid var(--line); }
+.match .mh { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.match .pill { padding: 1px 6px; font-size: 10px; }
+.slot { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.slot .dot { width: 10px; height: 10px; }
+.slot .nm { flex: 1; min-width: 0; font-family: var(--display); font-size: 17px; text-transform: uppercase; line-height: 1.1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot .nm.tbd { font-family: var(--sans); font-size: 13px; text-transform: none; color: var(--muted); }
+.slot .g { font-family: var(--display); font-size: 20px; min-width: 14px; text-align: right; }
+.slot.won .nm, .slot.won .g { color: var(--accent); }
+.slot.lost .nm, .slot.lost .g { color: var(--muted); }
+.bronze { margin-top: 18px; }
+.bronze .match::before { display: none; }
+.round.champ { flex-basis: 170px; }
+.trophy { background: var(--card); border-radius: 14px; border: 2px solid var(--c, var(--gold)); padding: 14px; text-align: center; }
+.trophy .cup { font-size: 30px; }
+.trophy .nm { font-family: var(--display); font-size: 22px; text-transform: uppercase; line-height: 1.05; margin-top: 4px; }
+.trophy.tbd { border-style: dashed; border-color: var(--line); }
+.trophy.tbd .nm { color: var(--muted); font-size: 16px; }
+
 
 .team { background: var(--card); border-radius: 16px; padding: 16px; border-top: 6px solid var(--c); }
 .team h3 { font-family: var(--display); font-size: 28px; letter-spacing: .03em; text-transform: uppercase; line-height: 1; }

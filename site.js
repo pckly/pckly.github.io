@@ -152,70 +152,58 @@ function table(t) {
       h("td", {}, r.pf), h("td", {}, r.pa), h("td", {}, r.pd > 0 ? `+${r.pd}` : r.pd)))));
 }
 
-// Final places from the playoff results: Gold and Silver from the Battle for Gold, Bronze and 4th from the
-// Battle for Bronze, then everyone knocked out earlier, later rounds first, tied within a round.
-function playoffPlaces(d) {
+// The playoff as a bracket: one column per round, then the champion. The bronze match sits under the final.
+function bracket(d) {
   const playoff = d.matchups.filter(isPlayoff);
-  if (!playoff.length) return [];
-  const rows = [];
-  const placed = new Set();
-  const loserKey = (m) => (m.winner === "a" ? "b" : "a");
-  const the = (stage) => (stage.startsWith("Battle") ? `the ${stage}` : stage);
-  const add = (place, label, m, won, why, medal) => {
-    const team = m.winner ? m[won ? m.winner : loserKey(m)] : null;
-    if (team) placed.add(team);
-    rows.push({ place, label, team, medal,
-      why: team ? why : `${won ? "Winner" : "Loser"} of ${the(m.stage)}${m.planned ? "" : m.status === "live" ? " · playing now" : ""}` });
-  };
+  if (!playoff.length) return null;
+  const rounds = new Map();
+  for (const m of playoff.filter((m) => m.tone !== "bronze")) {
+    const round = m.tone === "gold" ? "Battle for Gold" : m.stage.replace(/\s*\d+$/, "") + "s";
+    rounds.set(round, [...(rounds.get(round) || []), m]);
+  }
+  // Bigger rounds come first: Quarterfinals, Semifinals, Battle for Gold.
+  const columns = [...rounds].sort((x, y) => y[1].length - x[1].length);
   const gold = playoff.find((m) => m.tone === "gold");
   const bronze = playoff.find((m) => m.tone === "bronze");
-  if (gold) {
-    add(1, "Gold", gold, true, "Won the Battle for Gold", "var(--gold)");
-    add(2, "Silver", gold, false, "Lost the Battle for Gold", "#c3c7ce");
-  }
-  if (bronze) {
-    add(3, "Bronze", bronze, true, "Won the Battle for Bronze", "var(--bronze)");
-    add(4, "4th", bronze, false, "Lost the Battle for Bronze");
-  }
-  // Earlier rounds, latest first. With a bronze match, semifinal losers are already placed there.
-  const rounds = new Map();
-  for (const m of playoff.filter((m) => m.tone === "playoff")) {
-    const round = m.stage.replace(/\s*\d+$/, "");
-    const list = rounds.get(round) || [];
-    rounds.set(round, [...list, m]);
-  }
-  const latest = (list) => Math.max(...list.map((m) => (m.start ? Date.parse(m.start) : 0)));
-  for (const [round, list] of [...rounds].sort((x, y) => latest(y[1]) - latest(x[1]))) {
-    if (bronze && round.startsWith("Semifinal")) continue;
-    const place = rows.length + 1;
-    const ordinal = place === 3 ? "3rd" : `${place}th`;
-    for (const m of list.sort((x, y) => x.stage.localeCompare(y.stage))) {
-      add(place, list.length > 1 ? `T-${ordinal}` : ordinal, m, false, `Lost ${the(m.stage)}`);
-    }
-  }
-  return rows;
-}
+  const champion = gold?.winner ? gold[gold.winner] : null;
 
-function placeRow(r) {
-  return h("li", { class: "place" + (r.team ? "" : " pending"), style: r.medal ? `--medal:${r.medal}` : "" },
-    h("span", { class: "rank" }, r.label),
-    h("span", { class: "dot", style: r.team ? `--c:${teamColor(r.team)}` : "--c:#444" }),
-    h("span", { class: "who" }, h("div", { class: "n" }, r.team || "To be decided"), h("div", { class: "why" }, r.why)));
+  const slot = (m, key) => {
+    const name = m[key];
+    const won = m.winner === key, lost = m.winner && !won;
+    return h("div", { class: "slot" + (won ? " won" : "") + (lost ? " lost" : "") },
+      h("span", { class: "dot", style: m.planned ? "--c:#444" : `--c:${teamColor(name)}` }),
+      h("span", { class: "nm" + (m.planned ? " tbd" : "") }, name),
+      h("span", { class: "g" }, m.games ? m.games[key === "a" ? 0 : 1] : ""));
+  };
+  const box = (m) => h("div", { class: "match", style: `--tone:${toneColor(m.tone)}` },
+    h("div", { class: "mh" }, h("span", {}, m.stage.replace("Battle for ", "")),
+      m.status === "live" ? h("span", { class: "pill live" }, "Live")
+        : h("span", {}, [time(m.start), m.courts[0]].filter(Boolean).join(" · "))),
+    slot(m, "a"), slot(m, "b"));
+
+  return [
+    ...columns.map(([title, list], i) => h("div", { class: "round" + (i ? " joined" : "") },
+      h("div", { class: "rt" }, title),
+      h("div", { class: "rm" }, list.sort((x, y) => x.stage.localeCompare(y.stage, undefined, { numeric: true })).map(box)),
+      title === "Battle for Gold" && bronze && h("div", { class: "bronze" }, h("div", { class: "rt" }, "Battle for Bronze"), box(bronze)))),
+    h("div", { class: "round champ" },
+      h("div", { class: "rt" }, "Champion"),
+      h("div", { class: "rm" }, h("div", { class: "trophy" + (champion ? "" : " tbd"), style: champion ? `--c:${teamColor(champion)}` : "" },
+        h("div", { class: "cup" }, "🏆"), h("div", { class: "nm" }, champion || "To be decided"))))
+  ];
 }
 
 function renderStandings() {
   const d = state.data;
-  const places = playoffPlaces(d);
-  document.getElementById("places-title").hidden = places.length === 0;
-  const list = document.getElementById("places");
-  list.hidden = places.length === 0;
-  list.replaceChildren(...places.map(placeRow));
+  const columns = bracket(d);
+  document.getElementById("bracket-title").hidden = !columns;
+  document.getElementById("bracket-hint").hidden = !columns;
+  const view = document.getElementById("bracket");
+  view.hidden = !columns;
+  view.replaceChildren(...(columns || []));
   const tables = [...(d.seeds ? [d.seeds] : []), ...d.standings].map(table);
   document.getElementById("tables").replaceChildren(
     ...(tables.length ? tables : [h("p", { class: "empty" }, "Standings appear once the groups start.")]));
-  const playoff = d.matchups.filter(isPlayoff);
-  document.getElementById("playoff-title").hidden = playoff.length === 0;
-  document.getElementById("playoff").replaceChildren(...playoff.map((m) => matchupCard(m)));
 }
 
 // ---------- Teams ----------
